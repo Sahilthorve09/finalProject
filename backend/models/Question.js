@@ -97,23 +97,23 @@ const Question = sequelize.define('Question', {
   underscored: true,
   indexes: [
     {
-      fields: ['examId']
+      fields: ['exam_id']
     },
     {
-      fields: ['questionType']
+      fields: ['question_type']
     },
     {
       fields: ['difficulty']
     },
     {
-      fields: ['orderIndex']
+      fields: ['order_index']
     },
     {
-      fields: ['isActive']
+      fields: ['is_active']
     },
     {
       unique: true,
-      fields: ['examId', 'orderIndex']
+      fields: ['exam_id', 'order_index']
     }
   ]
 });

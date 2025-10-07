@@ -12,7 +12,7 @@ const JobApplication = sequelize.define('JobApplication', {
     allowNull: false,
     field: 'student_id',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'Reference to student who applied'
@@ -22,7 +22,7 @@ const JobApplication = sequelize.define('JobApplication', {
     allowNull: false,
     field: 'job_id',
     references: {
-      model: 'Jobs',
+      model: 'jobs',
       key: 'id'
     },
     comment: 'Reference to the job applied for'
@@ -219,7 +219,7 @@ const JobApplication = sequelize.define('JobApplication', {
     allowNull: true,
     field: 'reviewed_by',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'Admin/placement head who reviewed the application'

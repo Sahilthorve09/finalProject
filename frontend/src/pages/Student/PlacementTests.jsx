@@ -142,12 +142,17 @@ const PlacementTests = ({ user }) => {
     try {
       setMcqLoading(true);
       setMcqResult(null);
-      const res = await api.get(`${base}/placement-tests/questions/latest`);
-      let list = res?.data || [];
+      
+      let endpoint = `${base}/placement-tests/questions/latest`;
       if (category) {
         const cat = String(category).toLowerCase();
-        list = list.filter(q => String(q.category).toLowerCase() === cat);
+        if (cat === 'aptitude' || cat === 'technical') {
+          endpoint = `${base}/placement-tests/questions/${cat}`;
+        }
       }
+      
+      const res = await api.get(endpoint);
+      const list = res?.data || [];
       setMcqs(list);
       setAnswers({});
     } catch (e) {
@@ -316,7 +321,7 @@ const PlacementTests = ({ user }) => {
           <h3 className="font-semibold text-gray-800">Technical MCQ</h3>
           <p className="text-sm text-gray-600">Latest bank • instant scoring • explanations</p>
           <div className="flex items-center gap-2 mt-3">
-            <button onClick={() => openMcq('tech')} className="px-4 py-2 rounded-md text-white bg-blue-600 hover:bg-blue-700">Start</button>
+            <button onClick={() => openMcq('technical')} className="px-4 py-2 rounded-md text-white bg-blue-600 hover:bg-blue-700">Start</button>
           </div>
         </div>
 
@@ -433,7 +438,7 @@ const PlacementTests = ({ user }) => {
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
           <div className="bg-white w-full max-w-3xl rounded-lg shadow-lg p-4">
             <div className="flex items-center justify-between mb-3">
-              <h4 className="font-semibold text-gray-800">{mcqCategory === 'tech' ? 'Technical MCQ' : 'Aptitude Test'}</h4>
+              <h4 className="font-semibold text-gray-800">{mcqCategory === 'technical' ? 'Technical MCQ' : 'Aptitude Test'}</h4>
               <button onClick={()=>{ setShowMcqModal(false); setMcqResult(null); }} className="px-2 py-1 rounded-md border">Close</button>
             </div>
 

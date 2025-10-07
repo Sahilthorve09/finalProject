@@ -113,26 +113,26 @@ const ExamSession = sequelize.define('ExamSession', {
   underscored: true,
   indexes: [
     {
-      fields: ['examId']
+      fields: ['exam_id']
     },
     {
-      fields: ['studentId']
+      fields: ['student_id']
     },
     {
       fields: ['status']
     },
     {
-      fields: ['startedAt']
+      fields: ['started_at']
     },
     {
-      fields: ['submittedAt']
+      fields: ['submitted_at']
     },
     {
-      fields: ['needsManualGrading']
+      fields: ['needs_manual_grading']
     },
     {
       unique: true,
-      fields: ['examId', 'studentId', 'attemptNumber']
+      fields: ['exam_id', 'student_id', 'attempt_number']
     }
   ]
 });

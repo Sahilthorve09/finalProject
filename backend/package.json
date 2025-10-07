@@ -9,6 +9,7 @@
     "seed:alard": "node seed-alard-university.js",
     "init:faculty-auth": "node scripts/initFacultyAuthDB.js",
     "seed:placement": "node scripts/seedPlacementBank.js",
+    "seed:placement-questions": "node scripts/seedPlacementQuestions.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [

@@ -85,16 +85,16 @@ router.post('/generate-week', auth, async (req, res) => {
     // Sample aptitude questions
     const aptitudeQs = await BankQuestion.findAll({
       where: { category: 'aptitude', isActive: true },
-      order: literal('RAND()'),
+      order: literal('RANDOM()'),
       limit: aptitudeCount
     });
 
     // Sample tech questions (optionally filter by tags)
-    const techWhere = { category: 'tech', isActive: true };
+    const techWhere = { category: 'technical', isActive: true };
     if (techTags && techTags.length) {
-      techWhere[Op.and] = techTags.map(t => literal(`JSON_CONTAINS(tags, '"${t}"')`));
+      techWhere[Op.and] = techTags.map(t => literal(`tags @> '"${t}"'`));
     }
-    const techQs = await BankQuestion.findAll({ where: techWhere, order: literal('RAND()'), limit: techCount });
+    const techQs = await BankQuestion.findAll({ where: techWhere, order: literal('RANDOM()'), limit: techCount });
 
     // Create Exams for aptitude and tech
     const mkExam = async (title) => Exam.create({
@@ -150,7 +150,7 @@ router.post('/generate-week', auth, async (req, res) => {
     }
 
     // Sample coding problems
-    const codingProblems = await CodingProblem.findAll({ where: { isActive: true }, order: literal('RAND()'), limit: codingCount });
+    const codingProblems = await CodingProblem.findAll({ where: { isActive: true }, order: literal('RANDOM()'), limit: codingCount });
 
     // Store weekly mapping
 const weekly = await WeeklyTest.create({
@@ -201,6 +201,80 @@ const weekly = await WeeklyTest.findOne({ where: { isActive: true, weekStart: { 
       return res.json({ success: true, data: { aptitudeExam: null, technicalExam: null, codingProblems: [] } });
     }
     console.error('available tests error:', e);
+    res.status(500).json({ success:false, message:'Server error' });
+  }
+});
+
+// Get placement test cards for student portal (separate aptitude & technical)
+router.get('/test-cards', auth, async (req, res) => {
+  try {
+    if (req.user.userType !== 'student') return res.status(403).json({ success:false, message:'Student access required' });
+
+    await ensurePlacementTables();
+    
+    // Count available questions by category
+    const aptitudeCount = await BankQuestion.count({ where: { category: 'aptitude', isActive: true } });
+    const technicalCount = await BankQuestion.count({ where: { category: 'technical', isActive: true } });
+    
+    // Get coding problems count
+    const codingCount = await CodingProblem.count({ where: { isActive: true } });
+
+    const testCards = [
+      {
+        id: 'aptitude-test',
+        title: 'Aptitude Test',
+        description: 'Test your logical reasoning, quantitative aptitude, and analytical skills',
+        type: 'aptitude',
+        questionsCount: aptitudeCount,
+        estimatedDuration: Math.max(10, aptitudeCount), // 1 minute per question, minimum 10 minutes
+        difficulty: 'mixed',
+        topics: ['Arithmetic', 'Percentage', 'Average', 'Ratio & Proportion', 'Simple Interest', 'Speed & Distance', 'Profit & Loss', 'Time & Work', 'Number Series', 'Probability'],
+        icon: 'calculator',
+        color: 'blue',
+        isAvailable: aptitudeCount > 0
+      },
+      {
+        id: 'technical-test',
+        title: 'Technical Test', 
+        description: 'Assess your technical knowledge in programming and web technologies',
+        type: 'technical',
+        questionsCount: technicalCount,
+        estimatedDuration: Math.max(15, technicalCount), // 1 minute per question, minimum 15 minutes
+        difficulty: 'mixed',
+        topics: ['HTML', 'CSS', 'JavaScript', 'Web Development'],
+        icon: 'code',
+        color: 'green', 
+        isAvailable: technicalCount > 0
+      },
+      {
+        id: 'coding-test',
+        title: 'Coding Test',
+        description: 'Solve programming challenges and demonstrate your coding skills',
+        type: 'coding',
+        questionsCount: codingCount,
+        estimatedDuration: codingCount > 0 ? codingCount * 30 : 30, // 30 minutes per problem
+        difficulty: 'mixed',
+        topics: ['Algorithms', 'Data Structures', 'Problem Solving'],
+        icon: 'terminal',
+        color: 'purple',
+        isAvailable: codingCount > 0
+      }
+    ];
+
+    res.json({ 
+      success: true, 
+      data: {
+        testCards,
+        summary: {
+          totalAptitudeQuestions: aptitudeCount,
+          totalTechnicalQuestions: technicalCount,
+          totalCodingProblems: codingCount,
+          lastUpdated: new Date().toISOString()
+        }
+      }
+    });
+  } catch (e) {
+    console.error('test-cards error:', e);
     res.status(500).json({ success:false, message:'Server error' });
   }
 });
@@ -466,11 +540,11 @@ router.get('/admin/performance', auth, async (req, res) => {
 if (departmentName) where.department = { [Op.like]: `%${departmentName}%` };
     if (year) where.year = year;
 
-    // Skills filter using JSON array contains
+    // Skills filter using JSONB array contains
     if (skills.length > 0) {
       where[Op.and] = skills.map(skill => {
         const esc = skill.replace(/"/g, '\\"');
-        return literal(`(JSON_CONTAINS(skills, '\"${esc}\"') OR JSON_SEARCH(skills, 'one', '${esc}', NULL, '$[*].name') IS NOT NULL)`);
+        return literal(`(skills @> '"${esc}"' OR skills::text ILIKE '%"name":"${esc}"%')`);
       });
     }
 
@@ -575,7 +649,7 @@ router.get('/admin/performance/export', auth, async (req, res) => {
     if (skills.length > 0) {
       where[Op.and] = skills.map(skill => {
         const esc = skill.replace(/"/g, '\\"');
-        return literal(`(JSON_CONTAINS(skills, '\"${esc}\"') OR JSON_SEARCH(skills, 'one', '${esc}', NULL, '$[*].name') IS NOT NULL)`);
+        return literal(`(skills @> '"${esc}"' OR skills::text ILIKE '%"name":"${esc}"%')`);
       });
     }
 
@@ -778,7 +852,7 @@ router.post('/questions/upload', auth, async (req, res) => {
 
     // Normalize and insert
     const payload = questions.map(q => ({
-      category: String(q.category).toLowerCase() === 'tech' ? 'tech' : 'aptitude',
+      category: String(q.category).toLowerCase() === 'technical' ? 'technical' : 'aptitude',
       topic: q.topic || null,
       tags: q.tags || null,
       difficulty: q.difficulty && ['easy','medium','hard'].includes(String(q.difficulty).toLowerCase()) ? String(q.difficulty).toLowerCase() : 'medium',
@@ -813,6 +887,60 @@ router.get('/questions/latest', auth, async (req, res) => {
     res.json({ success:true, data });
   } catch (e) {
     console.error('questions/latest error:', e);
+    res.status(500).json({ success:false, message:'Server error' });
+  }
+});
+
+// Student: fetch aptitude questions only
+router.get('/questions/aptitude', auth, async (req, res) => {
+  try {
+    if (req.user.userType !== 'student') return res.status(403).json({ success:false, message:'Student access required' });
+    await ensurePlacementTables();
+    const list = await BankQuestion.findAll({ 
+      where: { category: 'aptitude', isActive: true }, 
+      order: [['id','ASC']] 
+    });
+    const data = list.map(q => ({ 
+      id: q.id, 
+      category: q.category, 
+      topic: q.topic,
+      tags: q.tags || [],
+      difficulty: q.difficulty,
+      questionText: q.questionText, 
+      options: q.options, 
+      correctAnswer: q.correctAnswer,
+      explanation: q.explanation
+    }));
+    res.json({ success:true, data });
+  } catch (e) {
+    console.error('questions/aptitude error:', e);
+    res.status(500).json({ success:false, message:'Server error' });
+  }
+});
+
+// Student: fetch technical questions only
+router.get('/questions/technical', auth, async (req, res) => {
+  try {
+    if (req.user.userType !== 'student') return res.status(403).json({ success:false, message:'Student access required' });
+    await ensurePlacementTables();
+    const list = await BankQuestion.findAll({ 
+      where: { category: 'technical', isActive: true }, 
+      order: [['id','ASC']] 
+    });
+    const data = list.map(q => ({ 
+      id: q.id, 
+      category: q.category, 
+      topic: q.topic,
+      tags: q.tags || [],
+      difficulty: q.difficulty,
+      questionText: q.questionText, 
+      options: q.options, 
+      correctAnswer: q.correctAnswer,
+      explanation: q.explanation
+    }));
+    res.json({ success:true, data });
+  } catch (e) {
+    console.error('questions/technical error:', e);
     res.status(500).json({ success:false, message:'Server error' });
   }
 });

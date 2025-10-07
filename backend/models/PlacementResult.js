@@ -26,10 +26,10 @@ const PlacementResult = sequelize.define('PlacementResult', {
   timestamps: true,
   underscored: true,
   indexes: [
-    { fields: ['studentId'] },
-    { fields: ['testType'] },
-    { fields: ['problemId'] },
-    { fields: ['isActive'] },
+    { fields: ['student_id'] },
+    { fields: ['test_type'] },
+    { fields: ['problem_id'] },
+    { fields: ['is_active'] },
   ]
 });
 

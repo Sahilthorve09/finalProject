@@ -181,16 +181,16 @@ const Exam = sequelize.define('Exam', {
       fields: ['subject']
     },
     {
-      fields: ['examType']
+      fields: ['exam_type']
     },
     {
-      fields: ['startTime', 'endTime']
+      fields: ['start_time', 'end_time']
     },
     {
-      fields: ['isPublished', 'isActive']
+      fields: ['is_published', 'is_active']
     },
     {
-      fields: ['createdBy']
+      fields: ['created_by']
     }
   ],
   validate: {

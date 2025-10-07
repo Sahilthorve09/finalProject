@@ -12,7 +12,7 @@ const CodingTestCase = sequelize.define('CodingTestCase', {
   tableName: 'coding_test_cases',
   timestamps: true,
   underscored: true,
-  indexes: [ { fields: ['problemId'] }, { fields: ['isHidden'] } ]
+  indexes: [ { fields: ['problem_id'] }, { fields: ['is_hidden'] } ]
 });
 
 module.exports = CodingTestCase;

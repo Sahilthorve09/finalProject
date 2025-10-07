@@ -12,7 +12,7 @@ const Payment = sequelize.define('Payment', {
     allowNull: false,
     field: 'student_id',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'Reference to User (Student)'
@@ -130,7 +130,7 @@ const Payment = sequelize.define('Payment', {
     allowNull: true,
     field: 'collected_by',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'User who collected manual payment (admin/staff)'
@@ -184,7 +184,7 @@ const Payment = sequelize.define('Payment', {
     allowNull: true,
     field: 'refund_by',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'User who processed refund'
@@ -201,7 +201,7 @@ const Payment = sequelize.define('Payment', {
     allowNull: true,
     field: 'verified_by',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'User who verified payment'

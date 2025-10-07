@@ -1,0 +1,102 @@
+[
+  {
+    "category": "aptitude",
+    "topic": "Arithmetic",
+    "tags": ["math", "addition"],
+    "difficulty": "easy",
+    "questionText": "15 + 27 = ?",
+    "options": ["32", "40", "42", "45"],
+    "correctAnswer": "42",
+    "explanation": "Adding 15 and 27 gives 42."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Percentage",
+    "tags": ["math", "percentage"],
+    "difficulty": "easy",
+    "questionText": "What is 20% of 150?",
+    "options": ["25", "30", "35", "40"],
+    "correctAnswer": "30",
+    "explanation": "20% of 150 = (20/100) × 150 = 30."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Average",
+    "tags": ["math", "average"],
+    "difficulty": "medium",
+    "questionText": "Find the average of 10, 20, 30, 40, 50.",
+    "options": ["25", "30", "35", "40"],
+    "correctAnswer": "30",
+    "explanation": "Sum = 150; Average = 150 ÷ 5 = 30."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Ratio & Proportion",
+    "tags": ["math", "ratio"],
+    "difficulty": "medium",
+    "questionText": "If 4 pens cost $12, what will 10 pens cost?",
+    "options": ["25", "28", "30", "32"],
+    "correctAnswer": "30",
+    "explanation": "Cost per pen = 12/4 = 3; for 10 pens = 10 × 3 = 30."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Simple Interest",
+    "tags": ["finance", "interest"],
+    "difficulty": "medium",
+    "questionText": "Find the simple interest on $1000 at 10% per annum for 2 years.",
+    "options": ["100", "150", "200", "250"],
+    "correctAnswer": "200",
+    "explanation": "SI = (P×R×T)/100 = (1000×10×2)/100 = 200."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Speed & Distance",
+    "tags": ["math", "speed"],
+    "difficulty": "medium",
+    "questionText": "A car covers 120 km in 3 hours. What is its speed?",
+    "options": ["30 km/h", "35 km/h", "40 km/h", "45 km/h"],
+    "correctAnswer": "40 km/h",
+    "explanation": "Speed = Distance ÷ Time = 120 ÷ 3 = 40 km/h."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Profit & Loss",
+    "tags": ["finance"],
+    "difficulty": "medium",
+    "questionText": "If an article is bought for $200 and sold for $250, find the profit percentage.",
+    "options": ["20%", "22%", "25%", "30%"],
+    "correctAnswer": "25%",
+    "explanation": "Profit = 50; % = (50/200)×100 = 25%."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Time & Work",
+    "tags": ["math", "work"],
+    "difficulty": "medium",
+    "questionText": "If 8 men can do a job in 15 days, how many days will 12 men take?",
+    "options": ["8", "9", "10", "12"],
+    "correctAnswer": "10",
+    "explanation": "Work ∝ 1/men; (8×15) = (12×x) ⇒ x = 10."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Number Series",
+    "tags": ["math", "series"],
+    "difficulty": "hard",
+    "questionText": "Find the missing number: 2, 6, 12, 20, ?",
+    "options": ["28", "30", "32", "34"],
+    "correctAnswer": "30",
+    "explanation": "Pattern: n² + n → 1²+1=2, 2²+2=6, 3²+3=12, 4²+4=20, 5²+5=30."
+  },
+  {
+    "category": "aptitude",
+    "topic": "Probability",
+    "tags": ["math", "probability"],
+    "difficulty": "hard",
+    "questionText": "A coin is tossed twice. What is the probability of getting exactly one head?",
+    "options": ["1/4", "1/2", "3/4", "2/3"],
+    "correctAnswer": "1/2",
+    "explanation": "Possible outcomes: HH, HT, TH, TT → exactly one head = 2/4 = 1/2."
+  }
+]

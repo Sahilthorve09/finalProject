@@ -292,8 +292,16 @@ const getStudentsOverview = async (req, res) => {
         if (deptIds.length > 0) {
           where.departmentId = { [Op.in]: deptIds };
         } else {
-          // If no department context is available, return empty set by setting impossible condition
-          where.departmentId = -1;
+          // If no department context is available, return error instead of empty set
+          return res.status(403).json({ 
+            error: 'Faculty user has no department assignments. Please contact admin to assign department(s).',
+            code: 'NO_DEPARTMENT_ASSIGNED',
+            details: {
+              facultyRole: requester.facultyRole,
+              departmentId: requester.departmentId,
+              assignedDepartments: requester.assignedDepartments
+            }
+          });
         }
       }
     }

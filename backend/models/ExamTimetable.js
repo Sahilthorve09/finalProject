@@ -105,18 +105,21 @@ const ExamTimetable = sequelize.define('ExamTimetable', {
     comment: 'Whether notification has been sent for this timetable'
   }
 }, {
+  tableName: 'exam_timetables',
+  timestamps: true,
+  underscored: true,
   indexes: [
     {
-      fields: ['universityId', 'year', 'examType', 'isActive']
+      fields: ['university_id', 'year', 'exam_type', 'is_active']
     },
     {
-      fields: ['departmentId', 'year', 'examType']
+      fields: ['department_id', 'year', 'exam_type']
     },
     {
-      fields: ['publishedBy', 'publishedAt']
+      fields: ['published_by', 'published_at']
     },
     {
-      fields: ['examType', 'year', 'publishedAt']
+      fields: ['exam_type', 'year', 'published_at']
     }
   ]
 });

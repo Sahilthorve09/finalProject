@@ -30,6 +30,9 @@ const register = async (req, res) => {
     }
 
     // Create new user
+    // TODO: Consider adding departmentId assignment during registration
+    // Currently only admin-created users (via admission/faculty endpoints) get proper department assignments
+    // Self-registered users will need to be assigned departments by admins later
     const user = await User.create({
       email,
       password,

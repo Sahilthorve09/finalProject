@@ -175,7 +175,7 @@ const Job = sequelize.define('Job', {
     allowNull: false,
     field: 'created_by',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'User who created the job posting (placement head)'
@@ -185,7 +185,7 @@ const Job = sequelize.define('Job', {
     allowNull: true,
     field: 'updated_by',
     references: {
-      model: 'Users',
+      model: 'users',
       key: 'id'
     },
     comment: 'User who last updated the job posting'

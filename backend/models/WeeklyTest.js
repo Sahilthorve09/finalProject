@@ -13,7 +13,7 @@ const WeeklyTest = sequelize.define('WeeklyTest', {
   tableName: 'weekly_tests',
   timestamps: true,
   underscored: true,
-  indexes: [ { fields: ['weekStart','weekEnd'] }, { fields: ['isActive'] } ]
+  indexes: [ { fields: ['week_start','week_end'] }, { fields: ['is_active'] } ]
 });
 
 module.exports = WeeklyTest;

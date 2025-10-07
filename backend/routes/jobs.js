@@ -64,23 +64,23 @@ router.get('/', auth, async (req, res) => {
     const studentDept = req.user.department;
     const studentYear = req.user.year;
     
-    // Department eligibility check - use JSON_CONTAINS for better accuracy
+    // Department eligibility check - use PostgreSQL JSONB containment
     const deptConditions = [];
     if (studentDept) {
       deptConditions.push(
         { eligibleDepartments: { [Op.is]: null } }, // No restriction (all departments)
         { eligibleDepartments: { [Op.eq]: [] } }, // Empty array means all departments
-        require('sequelize').literal(`JSON_CONTAINS(eligible_departments, '"${studentDept}"')`)
+        require('sequelize').literal(`eligible_departments @> '"${studentDept}"'`)
       );
     }
     
-    // Year eligibility check - use JSON_CONTAINS for exact matching
+    // Year eligibility check - use PostgreSQL JSONB containment
     const yearConditions = [];
     if (studentYear) {
       yearConditions.push(
         { eligibleYears: { [Op.is]: null } }, // No restriction (all years)
         { eligibleYears: { [Op.eq]: [] } }, // Empty array means all years
-        require('sequelize').literal(`JSON_CONTAINS(eligible_years, '${studentYear}')`)
+        require('sequelize').literal(`eligible_years @> '${studentYear}'`)
       );
     }
     

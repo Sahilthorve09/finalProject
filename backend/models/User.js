@@ -295,6 +295,18 @@ permissions: {
     allowNull: true,
     comment: 'Array of { name, level(1-5), lastVerifiedAt } for placement filtering'
   },
+  expectedGraduationYear: {
+    type: DataTypes.VIRTUAL,
+    get() {
+      if (!this.year || this.userType !== 'student') {
+        return null;
+      }
+      const currentAcademicYear = new Date().getFullYear();
+      const studentYear = parseInt(this.year);
+      const yearsRemaining = Math.max(1, 5 - studentYear);
+      return currentAcademicYear + yearsRemaining;
+    }
+  },
   securityQuestions: {
     type: DataTypes.JSONB,
     allowNull: true,
@@ -334,7 +346,7 @@ permissions: {
       fields: ['user_type']
     },
     {
-      fields: ['facultyRole', 'departmentId']
+      fields: ['faculty_role', 'department_id']
     }
   ]
 });
@@ -407,6 +419,24 @@ User.prototype.addAuditLogEntry = async function(action, details = {}) {
   return await this.update({ auditLog: auditLog });
 };
 
+// Calculate expected graduation year based on current academic year and student's year
+User.prototype.getExpectedGraduationYear = function() {
+  if (!this.year || this.userType !== 'student') {
+    return null;
+  }
+  
+  const currentAcademicYear = new Date().getFullYear();
+  const studentYear = parseInt(this.year);
+  
+  // For a 4-year program:
+  // Year 4 students graduate next year (2025 -> 2026)
+  // Year 3 students graduate in 2 years (2025 -> 2027)
+  // Year 2 students graduate in 3 years (2025 -> 2028) 
+  // Year 1 students graduate in 4 years (2025 -> 2029)
+  const yearsRemaining = Math.max(1, 5 - studentYear);
+  return currentAcademicYear + yearsRemaining;
+};
+
 User.prototype.toJSON = function() {
   const values = Object.assign({}, this.get());
   delete values.password;
@@ -416,6 +446,10 @@ User.prototype.toJSON = function() {
   delete values.sessionToken;
   delete values.refreshToken;
   delete values.securityQuestions;
+  
+  // Virtual fields are automatically included by Sequelize's get() method
+  // so expectedGraduationYear should already be present for students
+  
   return values;
 };
 

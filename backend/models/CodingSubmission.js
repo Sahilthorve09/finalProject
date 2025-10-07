@@ -16,7 +16,7 @@ const CodingSubmission = sequelize.define('CodingSubmission', {
   tableName: 'coding_submissions',
   timestamps: true,
   underscored: true,
-  indexes: [ { fields: ['problemId'] }, { fields: ['studentId'] }, { fields: ['status'] } ]
+  indexes: [ { fields: ['problem_id'] }, { fields: ['student_id'] }, { fields: ['status'] } ]
 });
 
 module.exports = CodingSubmission;

@@ -18,7 +18,7 @@ const CodingProblem = sequelize.define('CodingProblem', {
   underscored: true,
   indexes: [
     { fields: ['difficulty'] },
-    { fields: ['isActive'] }
+    { fields: ['is_active'] }
   ]
 });
 

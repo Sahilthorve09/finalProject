@@ -631,9 +631,9 @@ PlacementResult.belongsTo(CodingProblem, { foreignKey: 'problemId', as: 'problem
 // Initialize database
 const initializeDatabase = async () => {
   try {
-    // Temporarily disable sync due to key issues
-    // await sequelize.sync({ alter: true });
-    console.log('✅ Database models synchronized successfully (sync disabled)');
+    // Enable sync to create tables (force: false means don't drop existing tables)
+    await sequelize.sync({ force: false });
+    console.log('✅ Database models synchronized successfully');
     
     // Create default admin user if it doesn't exist
     await createDefaultUsers();
@@ -1509,7 +1509,9 @@ const seedSubjectsAndSchedules = async () => {
 // Create default users for testing
 const createDefaultUsers = async () => {
   try {
-    // Check if admin exists
+    console.log('🔐 Creating demo authentication credentials...');
+    
+    // ==== ADMIN USERS ====
     const adminExists = await User.findOne({ where: { email: 'admin@unispider.com' } });
     if (!adminExists) {
       await User.create({
@@ -1517,53 +1519,214 @@ const createDefaultUsers = async () => {
         password: '123456',
         userType: 'admin',
         universityCode: 'ADM001',
-        firstName: 'Admin',
-        lastName: 'User'
+        firstName: 'System',
+        lastName: 'Administrator',
+        personalNumber: '9876543200',
+        address: 'Admin Office, Alard University, Pune'
       });
-      console.log('✅ Default admin user created');
+      console.log('👑 Admin user created: admin@unispider.com / 123456');
     }
 
-    // Check if faculty exists
+    // ==== FACULTY USERS ====
+    
+    // Principal
+    const principalExists = await User.findOne({ where: { email: 'principal@unispider.com' } });
+    if (!principalExists) {
+      await User.create({
+        email: 'principal@unispider.com',
+        password: '123456',
+        userType: 'faculty',
+        facultyRole: 'principal',
+        universityCode: 'PRN001',
+        firstName: 'Dr. Rajesh',
+        lastName: 'Kumar',
+        employeeId: 'PRN-2024-001',
+        personalNumber: '9876543201',
+        address: 'Faculty Quarters, Alard University, Pune'
+      });
+      console.log('🎓 Principal created: principal@unispider.com / 123456');
+    }
+
+    // HOD - Computer Science
+    const hodCSEExists = await User.findOne({ where: { email: 'hod.cse@unispider.com' } });
+    if (!hodCSEExists) {
+      await User.create({
+        email: 'hod.cse@unispider.com',
+        password: '123456',
+        userType: 'faculty',
+        facultyRole: 'hod',
+        universityCode: 'CSE001',
+        firstName: 'Dr. Priya',
+        lastName: 'Sharma',
+        employeeId: 'CSE-2024-001',
+        department: 'Computer Science and Engineering',
+        personalNumber: '9876543202',
+        address: 'CSE Department, Alard University, Pune'
+      });
+      console.log('👨‍🏫 HOD CSE created: hod.cse@unispider.com / 123456');
+    }
+
+    // Regular Faculty - Computer Science
     const facultyExists = await User.findOne({ where: { email: 'faculty@unispider.com' } });
     if (!facultyExists) {
       await User.create({
         email: 'faculty@unispider.com',
         password: '123456',
         userType: 'faculty',
+        facultyRole: 'faculty',
         universityCode: 'FAC001',
-        firstName: 'Faculty',
-        lastName: 'User'
+        firstName: 'Prof. Amit',
+        lastName: 'Patel',
+        employeeId: 'CSE-2024-002',
+        department: 'Computer Science and Engineering',
+        personalNumber: '9876543203',
+        address: 'Faculty Block B, Alard University, Pune'
       });
-      console.log('✅ Default faculty user created');
+      console.log('👨‍💼 Faculty created: faculty@unispider.com / 123456');
     }
 
-    // Check if student exists
+    // ==== STUDENT USERS ====
+    
+    // CSE Student - Final Year
     const studentExists = await User.findOne({ where: { email: 'student@unispider.com' } });
     if (!studentExists) {
-      const student = await User.create({
+      await User.create({
         email: 'student@unispider.com',
         password: '123456',
         userType: 'student',
         universityCode: 'STU001',
-        firstName: 'Student',
-        lastName: 'User',
+        firstName: 'Rahul',
+        lastName: 'Verma',
         department: 'Computer Science and Engineering',
-        year: 2,
-        semester: 3,
-        studentId: 'STU2024001',
-        rollNumber: 'CSE2024001',
-        totalFees: 180000.00,
+        year: 4,
+        semester: 7,
+        studentId: 'STU2021001',
+        rollNumber: 'CSE2021001',
+        totalFees: 720000.00, // 4 years total
         scholarship: '25',
-        payableFees: 135000.00, // 25% scholarship applied
-        paidAmount: 45000.00, // Some amount already paid
-        admissionDate: new Date('2023-07-15'),
+        payableFees: 540000.00, // 25% scholarship
+        paidAmount: 450000.00, // Almost paid up
+        admissionDate: new Date('2021-07-15'),
         personalNumber: '9876543210',
         parentNumber: '9876543211',
         address: '123 Student Colony, Pune, Maharashtra - 411001',
-        dateOfBirth: new Date('2002-05-15')
+        dateOfBirth: new Date('2002-05-15'),
+        gender: 'Male'
       });
-      console.log('✅ Default student user created with fee structure');
+      console.log('👨‍🎓 CSE Student created: student@unispider.com / 123456');
     }
+
+    // CSE Student - Second Year
+    const student2Exists = await User.findOne({ where: { email: 'student2@unispider.com' } });
+    if (!student2Exists) {
+      await User.create({
+        email: 'student2@unispider.com',
+        password: '123456',
+        userType: 'student',
+        universityCode: 'STU002',
+        firstName: 'Priya',
+        lastName: 'Singh',
+        department: 'Computer Science and Engineering',
+        year: 2,
+        semester: 3,
+        studentId: 'STU2023001',
+        rollNumber: 'CSE2023001',
+        totalFees: 360000.00, // 2 years so far
+        scholarship: '50',
+        payableFees: 180000.00, // 50% scholarship
+        paidAmount: 90000.00, // Half paid
+        admissionDate: new Date('2023-07-15'),
+        personalNumber: '9876543220',
+        parentNumber: '9876543221',
+        address: '456 University Road, Pune, Maharashtra - 411002',
+        dateOfBirth: new Date('2003-08-22'),
+        gender: 'Female'
+      });
+      console.log('👩‍🎓 CSE Student 2 created: student2@unispider.com / 123456');
+    }
+
+    // AIDS Student
+    const aidsStudentExists = await User.findOne({ where: { email: 'aids.student@unispider.com' } });
+    if (!aidsStudentExists) {
+      await User.create({
+        email: 'aids.student@unispider.com',
+        password: '123456',
+        userType: 'student',
+        universityCode: 'STU003',
+        firstName: 'Arjun',
+        lastName: 'Mehta',
+        department: 'Artificial Intelligence and Data Science',
+        year: 3,
+        semester: 5,
+        studentId: 'STU2022001',
+        rollNumber: 'AIDS2022001',
+        totalFees: 570000.00, // 3 years at higher fees
+        scholarship: '0',
+        payableFees: 570000.00, // No scholarship
+        paidAmount: 380000.00,
+        admissionDate: new Date('2022-07-15'),
+        personalNumber: '9876543230',
+        parentNumber: '9876543231',
+        address: '789 Tech Park, Pune, Maharashtra - 411003',
+        dateOfBirth: new Date('2001-12-10'),
+        gender: 'Male'
+      });
+      console.log('🤖 AIDS Student created: aids.student@unispider.com / 123456');
+    }
+
+    // Mechanical Engineering Student with Backlog
+    const mechStudentExists = await User.findOne({ where: { email: 'mech.student@unispider.com' } });
+    if (!mechStudentExists) {
+      await User.create({
+        email: 'mech.student@unispider.com',
+        password: '123456',
+        userType: 'student',
+        universityCode: 'STU004',
+        firstName: 'Vikram',
+        lastName: 'Joshi',
+        department: 'Mechanical Engineering',
+        year: 3,
+        semester: 6,
+        studentId: 'STU2022002',
+        rollNumber: 'MECH2022002',
+        totalFees: 540000.00,
+        scholarship: '25',
+        payableFees: 405000.00,
+        paidAmount: 270000.00,
+        admissionDate: new Date('2022-07-15'),
+        personalNumber: '9876543240',
+        parentNumber: '9876543241',
+        address: '321 Industrial Area, Pune, Maharashtra - 411004',
+        dateOfBirth: new Date('2002-03-18'),
+        gender: 'Male',
+        hasBacklog: 'yes',
+        backlogSubjects: 'Thermodynamics, Fluid Mechanics'
+      });
+      console.log('⚙️ Mechanical Student created: mech.student@unispider.com / 123456');
+    }
+
+    console.log('');
+    console.log('🎉 === DEMO AUTHENTICATION CREDENTIALS READY! ===');
+    console.log('');
+    console.log('👑 ADMIN:');
+    console.log('   📧 admin@unispider.com');
+    console.log('   🔑 123456');
+    console.log('');
+    console.log('👨‍🏫 FACULTY:');
+    console.log('   📧 principal@unispider.com    🔑 123456  (Principal)');
+    console.log('   📧 hod.cse@unispider.com      🔑 123456  (HOD - CSE)');
+    console.log('   📧 faculty@unispider.com      🔑 123456  (Regular Faculty)');
+    console.log('');
+    console.log('👨‍🎓 STUDENTS:');
+    console.log('   📧 student@unispider.com      🔑 123456  (CSE Final Year)');
+    console.log('   📧 student2@unispider.com     🔑 123456  (CSE 2nd Year)');
+    console.log('   📧 aids.student@unispider.com 🔑 123456  (AIDS 3rd Year)');
+    console.log('   📧 mech.student@unispider.com 🔑 123456  (Mechanical with Backlog)');
+    console.log('');
+    console.log('🔗 Login URL: POST /api/auth/login');
+    console.log('📄 Request Body: { "email": "user@unispider.com", "password": "123456" }');
+    console.log('');
+    
   } catch (error) {
     console.error('❌ Error creating default users:', error);
   }

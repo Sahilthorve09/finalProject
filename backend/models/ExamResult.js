@@ -173,13 +173,13 @@ const ExamResult = sequelize.define('ExamResult', {
   underscored: true,
   indexes: [
     {
-      fields: ['examId']
+      fields: ['exam_id']
     },
     {
-      fields: ['studentId']
+      fields: ['student_id']
     },
     {
-      fields: ['examSessionId']
+      fields: ['exam_session_id']
     },
     {
       fields: ['percentage']
@@ -188,20 +188,20 @@ const ExamResult = sequelize.define('ExamResult', {
       fields: ['rank']
     },
     {
-      fields: ['gradedBy']
+      fields: ['graded_by']
     },
     {
-      fields: ['isPublished']
+      fields: ['is_published']
     },
     {
-      fields: ['isReviewRequested']
+      fields: ['is_review_requested']
     },
     {
-      fields: ['gradedAt']
+      fields: ['graded_at']
     },
     {
       unique: true,
-      fields: ['examId', 'studentId', 'examSessionId']
+      fields: ['exam_id', 'student_id', 'exam_session_id']
     }
   ]
 });

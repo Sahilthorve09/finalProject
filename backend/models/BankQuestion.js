@@ -3,7 +3,7 @@ const { sequelize } = require('../config/database');
 
 const BankQuestion = sequelize.define('BankQuestion', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-  category: { type: DataTypes.ENUM('aptitude','tech'), allowNull: false },
+  category: { type: DataTypes.ENUM('aptitude','technical'), allowNull: false },
   topic: { type: DataTypes.STRING, allowNull: true },
   tags: { type: DataTypes.JSONB, allowNull: true },
   difficulty: { type: DataTypes.ENUM('easy','medium','hard'), allowNull: false, defaultValue: 'medium' },
@@ -19,7 +19,7 @@ const BankQuestion = sequelize.define('BankQuestion', {
   indexes: [
     { fields: ['category'] },
     { fields: ['difficulty'] },
-    { fields: ['isActive'] }
+    { fields: ['is_active'] }
   ]
 });
 
