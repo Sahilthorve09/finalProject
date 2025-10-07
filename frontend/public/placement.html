@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniSpider • Placement Dashboard</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <style>
+      :root { --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22c55e; --accent2:#3b82f6; --danger:#ef4444; }
+      html,body{margin:0;padding:0;background:#0b1220;color:var(--text);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Arial}
+      .container{max-width:1100px;margin:24px auto;padding:0 16px}
+      .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+      .h1{font-size:20px;font-weight:700}
+      .muted{color:var(--muted)}
+      .grid{display:grid;gap:12px}
+      @media(min-width:800px){.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      .card{background:#0f172a;border:1px solid #1f2937;border-radius:10px;padding:14px}
+      .title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin-bottom:6px}
+      .stat{font-size:22px;font-weight:700}
+      .row{display:flex;gap:12px;flex-wrap:wrap}
+      .section{margin-top:18px}
+      .table{width:100%;border-collapse:collapse}
+      .table th,.table td{border-bottom:1px solid #1f2937;padding:10px 8px;text-align:left}
+      .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #1f2937}
+      .pill.ok{color:#22c55e;border-color:#134e4a;background:#052e2b}
+      .pill.bad{color:#ef4444;border-color:#4c0519;background:#2a0a16}
+      .small{font-size:12px}
+      .controls{display:flex;gap:8px;align-items:center}
+      select,button{background:#0f172a;color:var(--text);border:1px solid #1f2937;border-radius:8px;padding:8px 10px}
+      button.primary{background:#0b1f3a;border-color:#0b1f3a}
+      .alert{border:1px solid #1f2937;background:#0f172a;border-radius:10px;padding:10px}
+      a{color:#60a5fa;text-decoration:none}
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div>
+          <div class="h1">Placement Dashboard</div>
+          <div class="muted small">Real-time placement test performance and leaderboard</div>
+        </div>
+        <div class="controls">
+          <label class="small muted">Scope</label>
+          <select id="scope">
+            <option value="department" selected>Department</option>
+            <option value="university">University</option>
+            <option value="global">Global</option>
+          </select>
+          <label class="small muted">Range</label>
+          <select id="range">
+            <option value="30d" selected>Last 30 days</option>
+            <option value="this-week">This week</option>
+            <option value="all">All-time</option>
+          </select>
+          <button id="refresh" class="primary">Refresh</button>
+        </div>
+      </div>
+
+      <div id="authWarning" class="alert" style="display:none">
+        Not logged in. Please log in via the main app so an auth token is stored, then reload this page.
+      </div>
+
+      <div class="grid grid-cols-4" id="overview">
+        <div class="card"><div class="title">Attempts</div><div class="stat" id="statAttempts">—</div></div>
+        <div class="card"><div class="title">Avg %</div><div class="stat" id="statAvg">—</div></div>
+        <div class="card"><div class="title">Best %</div><div class="stat" id="statBest">—</div></div>
+        <div class="card"><div class="title">Pass rate</div><div class="stat" id="statPass">—</div></div>
+      </div>
+
+      <div class="row section">
+        <div class="card" style="flex:1;min-width:320px">
+          <div class="title">Recent Placement Results</div>
+          <table class="table small" id="recentTable">
+            <thead><tr><th>Exam</th><th>Percentage</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card" style="flex:1;min-width:320px">
+          <div class="title">Leaderboard</div>
+          <table class="table small" id="leaderTable">
+            <thead><tr><th>#</th><th>Name</th><th>Avg %</th><th>Attempts</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="small muted" id="leaderScopeInfo"></div>
+        </div>
+      </div>
+
+      <div class="section small muted">
+        Tip: This page uses the existing API: <code>/api/dashboard</code> and <code>/api/placement-tests/leaderboard</code>. It reads <code>localStorage.authToken</code> for authentication.
+      </div>
+    </div>
+
+    <script type="module" src="/placement.js"></script>
+  </body>
+</html>

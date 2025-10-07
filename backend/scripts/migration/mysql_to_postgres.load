@@ -1,0 +1,34 @@
+-- pgloader load file to migrate data from MySQL to PostgreSQL
+-- Replace placeholders with your actual credentials before running
+
+-- Connection URIs
+-- MySQL:  mysql://{{MYSQL_USER}}:{{MYSQL_PASSWORD}}@{{MYSQL_HOST}}:{{MYSQL_PORT}}/{{MYSQL_DB}}
+-- Postgres: postgresql://{{PG_USER}}:{{PG_PASSWORD}}@{{PG_HOST}}:{{PG_PORT}}/{{PG_DB}}
+
+LOAD DATABASE
+     FROM mysql://{{MYSQL_USER}}:{{MYSQL_PASSWORD}}@{{MYSQL_HOST}}:{{MYSQL_PORT}}/{{MYSQL_DB}}
+     INTO postgresql://{{PG_USER}}:{{PG_PASSWORD}}@{{PG_HOST}}:{{PG_PORT}}/{{PG_DB}}
+
+WITH
+  include drop,                  -- drop target tables that exist (optional; remove if schema exists)
+  create tables,                 -- let pgloader create tables; remove to load into pre-created schema
+  create indexes,                -- create indexes after data
+  reset sequences,               -- align sequences with data
+  downcase identifiers,          -- ensure lower_case identifiers
+  workers = 8,                   -- parallelism
+  concurrency = 2,
+  batch rows = 10000,
+  multiple readers per thread, 
+  pre fetch rows = 10000
+
+SET work_mem to '128MB', maintenance_work_mem to '512MB', search_path to 'public'
+
+CAST
+  type datetime to timestamptz using zero-dates-to-null,
+  type timestamp to timestamptz using zero-dates-to-null,
+  type date to date drop default using zero-dates-to-null,
+  type tinyint when (= 1 precision) to boolean using tinyint-to-boolean,
+  type json to jsonb using json-to-jsonb
+
+ALTER TABLE NAMES MATCHING ~/^Users$/ SET SCHEMA 'public'
+;
