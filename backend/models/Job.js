@@ -29,15 +29,13 @@ const Job = sequelize.define('Job', {
     type: DataTypes.ENUM('Internship', 'Full-Time', 'Part-Time', 'Contract'),
     allowNull: false,
     defaultValue: 'Full-Time',
-    field: 'job_type',
-    comment: 'Type of job opportunity'
+    field: 'job_type'
   },
   workMode: {
     type: DataTypes.ENUM('Remote', 'On-Site', 'Hybrid'),
     allowNull: false,
     defaultValue: 'On-Site',
-    field: 'work_mode',
-    comment: 'Work arrangement mode'
+    field: 'work_mode'
   },
   location: {
     type: DataTypes.STRING,
@@ -155,14 +153,12 @@ const Job = sequelize.define('Job', {
   status: {
     type: DataTypes.ENUM('Draft', 'Published', 'Closed', 'Cancelled'),
     allowNull: false,
-    defaultValue: 'Draft',
-    comment: 'Job posting status'
+    defaultValue: 'Draft'
   },
   priority: {
     type: DataTypes.ENUM('Low', 'Medium', 'High', 'Urgent'),
     allowNull: false,
-    defaultValue: 'Medium',
-    comment: 'Job posting priority'
+    defaultValue: 'Medium'
   },
   featured: {
     type: DataTypes.BOOLEAN,

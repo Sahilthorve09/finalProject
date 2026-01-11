@@ -25,6 +25,7 @@ const CodingSubmission = require('./CodingSubmission');
 const WeeklyTest = require('./WeeklyTest');
 const AttendanceSession = require('./AttendanceSession');
 const PlacementResult = require('./PlacementResult');
+const Document = require('./Document');
 
 // Define model associations
 
@@ -628,11 +629,29 @@ PlacementResult.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
 CodingProblem.hasMany(PlacementResult, { foreignKey: 'problemId', as: 'placementResults' });
 PlacementResult.belongsTo(CodingProblem, { foreignKey: 'problemId', as: 'problem' });
 
+// Document relationships
+// User -> Document (One-to-Many) - uploaded by
+User.hasMany(Document, {
+  foreignKey: 'uploadedById',
+  as: 'uploadedDocuments'
+});
+
+Document.belongsTo(User, {
+  foreignKey: 'uploadedById',
+  as: 'uploadedBy'
+});
+
+// User -> Document (One-to-One) - profile picture
+User.belongsTo(Document, {
+  foreignKey: 'profilePictureId',
+  as: 'profilePicture'
+});
+
 // Initialize database
 const initializeDatabase = async () => {
   try {
-    // Enable sync to create tables (force: false means don't drop existing tables)
-    await sequelize.sync({ force: false });
+    // Enable sync to create tables (alter: false to avoid enum modification issues)
+    await sequelize.sync({ force: false, alter: false });
     console.log('✅ Database models synchronized successfully');
     
     // Create default admin user if it doesn't exist
@@ -1760,5 +1779,6 @@ module.exports = {
   CodingSubmission,
   WeeklyTest,
   PlacementResult,
+  Document,
   initializeDatabase,
 };

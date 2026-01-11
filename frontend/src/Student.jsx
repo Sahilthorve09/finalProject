@@ -3,8 +3,7 @@ import Header from './components/StudentComponent/Header/Header';
 import SideNav from './components/StudentComponent/Slidebar/SideNav'
 import StudentDashboard from './pages/Student/Dashboard';
 import MyClasses from './pages/Student/Myclasses';
-import Assignments from './pages/Student/Assignments';
-import StudyMaterial from './pages/Student/StudyMaterial';
+import AssignmentsNotes from './pages/Student/AssignmentsNotes';
 import OnlineFees from './pages/Student/OnlineFees';
 import Exams from './pages/Student/Exams';
 import PlacementTests from './pages/Student/PlacementTests';
@@ -57,10 +56,8 @@ const Student = ({ onLogout, user }) => {
         return <StudentDashboard profilePic={profilePic} profileName={profileName} user={user} />;
       case 'myclasses':
         return <MyClasses user={user} />;
-      case 'studymaterial':
-        return <StudyMaterial user={user} />;
-      case 'assignments':
-        return <Assignments user={user} />;
+      case 'assignmentsnotes':
+        return <AssignmentsNotes user={user} />;
       case 'onlinefees':
         return <OnlineFees user={user} />;
       case 'placementtests':

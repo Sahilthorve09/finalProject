@@ -179,12 +179,19 @@ export const API_ENDPOINTS = {
     LIST: `${API_BASE_URL}/faculty`,
   },
   
-  // Study Materials
+  // Study Materials (legacy - student view now uses ASSIGNMENTS_NOTES)
   STUDY_MATERIALS: {
     BY_YEAR: (year) => `${API_BASE_URL}/study-materials/${year}`,
     UPLOAD: (year) => `${API_BASE_URL}/study-materials/${year}`,
     DOWNLOAD: (year, id) => `${API_BASE_URL}/study-materials/download/${year}/${id}`,
     DELETE: (year, id) => `${API_BASE_URL}/study-materials/${year}/${id}`,
+  },
+
+  // Assignments & Notes (unified)
+  ASSIGNMENTS_NOTES: {
+    STUDENT: `${API_BASE_URL}/assignments-notes/student`,
+    FACULTY_UPLOAD: `${API_BASE_URL}/assignments-notes/faculty/upload`,
+    FACULTY_BY_COURSE: (courseId) => `${API_BASE_URL}/assignments-notes/faculty/course/${courseId}`,
   },
   
 };

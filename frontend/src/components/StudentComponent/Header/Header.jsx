@@ -10,6 +10,7 @@ const Header = ({ profilePic, onMenuClick, onLogout, user }) => {
         <button 
           onClick={onMenuClick}
           className="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+          aria-label="Toggle sidebar"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -18,7 +19,7 @@ const Header = ({ profilePic, onMenuClick, onLogout, user }) => {
 
         {/* Right side buttons */}
         <div className="flex items-center space-x-2 lg:space-x-4">
-          <img src={profilePic} alt="Profile" className="w-8 h-8 lg:w-10 lg:h-10 rounded-full" />
+          <img src={profilePic} alt={`${user?.firstName || user?.name || 'User'} profile photo`} className="w-8 h-8 lg:w-10 lg:h-10 rounded-full" />
           <div className="relative">
             <button onClick={() => setShowMessages(true)} className="flex items-center space-x-1 lg:space-x-2 text-gray-700 bg-gray-100 py-1.5 lg:py-2 px-2 lg:px-4 rounded-full hover:bg-gray-200 transition-colors text-sm lg:text-base">
               <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 lg:w-5 lg:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

@@ -85,17 +85,18 @@ const authenticateToken = async (req, res, next) => {
 const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {
-      return res.status(401).json({ 
+      return res.status(401).json({
         error: 'Authentication required',
-        code: 'NO_AUTH' 
+        code: 'NO_AUTH'
       });
     }
 
-    if (!roles.includes(req.user.userType)) {
-      return res.status(403).json({ 
+    const allowed = Array.isArray(roles[0]) ? roles[0] : roles;
+    if (!allowed.includes(req.user.userType)) {
+      return res.status(403).json({
         error: 'Insufficient permissions',
         code: 'FORBIDDEN',
-        requiredRoles: roles,
+        requiredRoles: allowed,
         userRole: req.user.userType
       });
     }

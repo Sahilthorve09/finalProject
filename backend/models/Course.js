@@ -78,8 +78,7 @@ const Course = sequelize.define('Course', {
   },
   status: {
     type: DataTypes.ENUM('active', 'completed', 'cancelled'),
-    defaultValue: 'active',
-    comment: 'Course status'
+    defaultValue: 'active'
   },
   startDate: {
     type: DataTypes.DATE,

@@ -108,6 +108,7 @@ router.get('/', auth, async (req, res) => {
     });
 
     // Parse JSON fields and include application status for students
+    const serializedJobs = [];
     for (let job of jobs.rows) {
       // Parse JSON string fields to arrays
       const parseJsonField = (field) => {
@@ -118,28 +119,34 @@ router.get('/', auth, async (req, res) => {
         }
       };
       
-      job.dataValues.requiredSkills = parseJsonField(job.requiredSkills);
-      job.dataValues.preferredSkills = parseJsonField(job.preferredSkills);
-      job.dataValues.eligibleDepartments = parseJsonField(job.eligibleDepartments);
-      job.dataValues.eligibleYears = parseJsonField(job.eligibleYears);
+      // Get plain object with all fields including id
+      const jobData = job.toJSON();
+      
+      // Parse JSONB fields
+      jobData.requiredSkills = parseJsonField(jobData.requiredSkills);
+      jobData.preferredSkills = parseJsonField(jobData.preferredSkills);
+      jobData.eligibleDepartments = parseJsonField(jobData.eligibleDepartments);
+      jobData.eligibleYears = parseJsonField(jobData.eligibleYears);
       
       // For students, include application status
       if (req.user.userType === 'student') {
         const application = await JobApplication.findOne({
           where: {
             studentId: req.user.id,
-            jobId: job.id
+            jobId: jobData.id
           }
         });
-        job.dataValues.applicationStatus = application ? application.status : null;
-        job.dataValues.hasApplied = !!application;
+        jobData.applicationStatus = application ? application.status : null;
+        jobData.hasApplied = !!application;
       }
+      
+      serializedJobs.push(jobData);
     }
 
     res.json({
       success: true,
       data: {
-        jobs: jobs.rows,
+        jobs: serializedJobs,
         pagination: {
           currentPage: parseInt(page),
           totalPages: Math.ceil(jobs.count / limit),
@@ -487,44 +494,48 @@ router.get('/:id', auth, async (req, res) => {
       }
     };
     
-    job.dataValues.requiredSkills = parseJsonField(job.requiredSkills);
-    job.dataValues.preferredSkills = parseJsonField(job.preferredSkills);
-    job.dataValues.eligibleDepartments = parseJsonField(job.eligibleDepartments);
-    job.dataValues.eligibleYears = parseJsonField(job.eligibleYears);
+    // Get plain object with all fields including id
+    const jobData = job.toJSON();
+    
+    // Parse JSONB fields
+    jobData.requiredSkills = parseJsonField(jobData.requiredSkills);
+    jobData.preferredSkills = parseJsonField(jobData.preferredSkills);
+    jobData.eligibleDepartments = parseJsonField(jobData.eligibleDepartments);
+    jobData.eligibleYears = parseJsonField(jobData.eligibleYears);
 
     // For students, check eligibility and application status
     if (req.user.userType === 'student') {
       const application = await JobApplication.findOne({
         where: {
           studentId: req.user.id,
-          jobId: job.id
+          jobId: jobData.id
         }
       });
       
-      job.dataValues.applicationStatus = application ? application.status : null;
-      job.dataValues.hasApplied = !!application;
+      jobData.applicationStatus = application ? application.status : null;
+      jobData.hasApplied = !!application;
       
       // Check eligibility
-      const isEligibleDept = !job.eligibleDepartments || 
-        job.eligibleDepartments.includes(req.user.department);
-      const isEligibleYear = !job.eligibleYears || 
-        job.eligibleYears.includes(req.user.year);
-      const isEligibleCGPA = !job.minCGPA || 
-        (req.user.currentCGPA && req.user.currentCGPA >= job.minCGPA);
+      const isEligibleDept = !jobData.eligibleDepartments || 
+        jobData.eligibleDepartments.includes(req.user.department);
+      const isEligibleYear = !jobData.eligibleYears || 
+        jobData.eligibleYears.includes(req.user.year);
+      const isEligibleCGPA = !jobData.minCGPA || 
+        (req.user.currentCGPA && req.user.currentCGPA >= jobData.minCGPA);
       
       // Improved CGPA handling - if student has no CGPA, allow jobs with no CGPA requirement
       const isEligible = isEligibleDept && isEligibleYear && isEligibleCGPA;
-      job.dataValues.isEligible = isEligible;
-      job.dataValues.eligibilityReasons = [];
+      jobData.isEligible = isEligible;
+      jobData.eligibilityReasons = [];
       
-      if (!isEligibleDept) job.dataValues.eligibilityReasons.push('Department not eligible');
-      if (!isEligibleYear) job.dataValues.eligibilityReasons.push('Academic year not eligible');
-      if (!isEligibleCGPA) job.dataValues.eligibilityReasons.push('CGPA requirement not met');
+      if (!isEligibleDept) jobData.eligibilityReasons.push('Department not eligible');
+      if (!isEligibleYear) jobData.eligibilityReasons.push('Academic year not eligible');
+      if (!isEligibleCGPA) jobData.eligibilityReasons.push('CGPA requirement not met');
     }
 
     res.json({
       success: true,
-      data: job
+      data: jobData
     });
   } catch (error) {
     console.error('Error fetching job:', error);

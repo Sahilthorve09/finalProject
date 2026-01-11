@@ -34,7 +34,7 @@ class ErrorBoundary extends React.Component {
                 We encountered an unexpected error. Please try refreshing the page.
               </p>
               
-              {process.env.NODE_ENV === 'development' && (
+              {import.meta.env.DEV && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-left mb-6">
                   <h3 className="text-red-800 font-medium mb-2">Error Details (Development)</h3>
                   <pre className="text-xs text-red-700 whitespace-pre-wrap overflow-auto max-h-40">

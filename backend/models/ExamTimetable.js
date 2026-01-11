@@ -36,8 +36,7 @@ const ExamTimetable = sequelize.define('ExamTimetable', {
   },
   examType: {
     type: DataTypes.ENUM('insem', 'endsem', 'remedial', 'special'),
-    allowNull: false,
-    comment: 'Type of exam'
+    allowNull: false
   },
   title: {
     type: DataTypes.STRING,

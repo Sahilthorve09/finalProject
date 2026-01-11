@@ -121,9 +121,10 @@ export const useNotificationStore = create((set, get) => ({
   // Utility actions
   addNotification: (notification) => {
     const { notifications, unreadCount } = get();
+    const isUnread = notification && notification.isRead === false;
     set({
       notifications: [notification, ...notifications],
-      unreadCount: unreadCount + 1
+      unreadCount: isUnread ? unreadCount + 1 : unreadCount
     });
   },
 

@@ -36,8 +36,7 @@ const Grade = sequelize.define('Grade', {
   },
   assessmentType: {
     type: DataTypes.ENUM('quiz', 'assignment', 'midterm', 'final', 'project', 'presentation', 'lab', 'other'),
-    allowNull: false,
-    comment: 'Type of assessment'
+    allowNull: false
   },
   assessmentName: {
     type: DataTypes.STRING,

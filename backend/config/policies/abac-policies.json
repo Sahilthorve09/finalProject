@@ -1,0 +1,139 @@
+{
+  "policies": [
+    {
+      "name": "admin_business_hours_only",
+      "description": "Admin users can only access system during business hours (9 AM - 6 PM, Monday-Friday)",
+      "effect": "deny",
+      "priority": 100,
+      "roles": ["admin"],
+      "conditions": {
+        "time": {
+          "operator": "outside",
+          "hours": { "start": 9, "end": 18 }
+        },
+        "days": {
+          "operator": "not_in",
+          "values": [1, 2, 3, 4, 5]
+        }
+      },
+      "resources": ["/api/admin/*", "/api/users/*"],
+      "actions": ["POST", "PUT", "DELETE"]
+    },
+    {
+      "name": "faculty_department_access",
+      "description": "Faculty can only access resources from their own department",
+      "effect": "allow",
+      "priority": 50,
+      "roles": ["faculty"],
+      "conditions": {
+        "department": {
+          "operator": "equals",
+          "attribute": "user.departmentId",
+          "compareWith": "resource.departmentId"
+        }
+      },
+      "resources": ["/api/courses/*", "/api/students/*"],
+      "actions": ["GET", "POST", "PUT"]
+    },
+    {
+      "name": "student_read_only_grades",
+      "description": "Students can only view their own grades during daytime",
+      "effect": "allow",
+      "priority": 30,
+      "roles": ["student"],
+      "conditions": {
+        "time": {
+          "operator": "between",
+          "hours": { "start": 6, "end": 23 }
+        },
+        "owner": {
+          "operator": "equals",
+          "attribute": "user.id",
+          "compareWith": "resource.studentId"
+        }
+      },
+      "resources": ["/api/grades/student/:id"],
+      "actions": ["GET"]
+    },
+    {
+      "name": "trusted_device_for_sensitive_ops",
+      "description": "Sensitive operations require trusted devices",
+      "effect": "deny",
+      "priority": 90,
+      "roles": ["admin", "faculty"],
+      "conditions": {
+        "device": {
+          "operator": "not_in",
+          "attribute": "context.deviceFingerprint",
+          "compareWith": "user.trustedDevices"
+        }
+      },
+      "resources": ["/api/users/*/delete", "/api/faculty/*/reset-password"],
+      "actions": ["POST", "DELETE"]
+    },
+    {
+      "name": "geo_restricted_admin_access",
+      "description": "Admin access restricted to specific countries",
+      "effect": "deny",
+      "priority": 95,
+      "roles": ["admin"],
+      "conditions": {
+        "location": {
+          "operator": "not_in",
+          "attribute": "context.location.country",
+          "values": ["US", "IN", "GB", "CA", "LOCAL"]
+        }
+      },
+      "resources": ["/api/admin/*"],
+      "actions": ["*"]
+    },
+    {
+      "name": "high_risk_require_mfa",
+      "description": "High-risk actions require MFA verification",
+      "effect": "require_mfa",
+      "priority": 80,
+      "roles": ["admin", "faculty"],
+      "conditions": {
+        "risk_score": {
+          "operator": "greater_than",
+          "value": 60
+        }
+      },
+      "resources": ["/api/users/*", "/api/faculty/*"],
+      "actions": ["POST", "PUT", "DELETE"]
+    },
+    {
+      "name": "weekend_readonly",
+      "description": "All users have read-only access on weekends",
+      "effect": "deny",
+      "priority": 40,
+      "roles": ["*"],
+      "conditions": {
+        "days": {
+          "operator": "in",
+          "values": [0, 6]
+        }
+      },
+      "resources": ["*"],
+      "actions": ["POST", "PUT", "DELETE", "PATCH"]
+    },
+    {
+      "name": "new_ip_restrictions",
+      "description": "New IP addresses trigger additional verification for admins",
+      "effect": "require_verification",
+      "priority": 70,
+      "roles": ["admin"],
+      "conditions": {
+        "ip_change": {
+          "operator": "true"
+        }
+      },
+      "resources": ["/api/admin/*"],
+      "actions": ["*"]
+    }
+  ],
+  "default_policy": {
+    "effect": "allow",
+    "description": "Default allow policy - relies on RBAC if no ABAC policy matches"
+  }
+}

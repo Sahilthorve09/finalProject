@@ -37,8 +37,7 @@ const JobApplication = sequelize.define('JobApplication', {
   status: {
     type: DataTypes.ENUM('Applied', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Interview Completed', 'Selected', 'Rejected', 'Withdrawn'),
     allowNull: false,
-    defaultValue: 'Applied',
-    comment: 'Current status of the application'
+    defaultValue: 'Applied'
   },
   coverLetter: {
     type: DataTypes.TEXT,
@@ -134,8 +133,7 @@ const JobApplication = sequelize.define('JobApplication', {
   interviewMode: {
     type: DataTypes.ENUM('In-Person', 'Video Call', 'Phone', 'Online Test'),
     allowNull: true,
-    field: 'interview_mode',
-    comment: 'Mode of interview'
+    field: 'interview_mode'
   },
   interviewNotes: {
     type: DataTypes.TEXT,
@@ -239,8 +237,7 @@ const JobApplication = sequelize.define('JobApplication', {
   priority: {
     type: DataTypes.ENUM('Low', 'Medium', 'High'),
     allowNull: false,
-    defaultValue: 'Medium',
-    comment: 'Application priority level'
+    defaultValue: 'Medium'
   },
   isActive: {
     type: DataTypes.BOOLEAN,

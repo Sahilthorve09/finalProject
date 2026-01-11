@@ -11,7 +11,7 @@ const Icon = ({ path, className = '' }) => (
 
 // Sidebar component
 const SideNav = ({ activePage, setActivePage, onClose, user }) => {
-const studentNavItems = ['Home', 'My Classes', 'Job Portal', 'Placement Tests', 'Attendance', 'Grades', 'Study Material', 'Assignments', 'Online Fees', 'Exam', 'My Profile'];
+const studentNavItems = ['Home', 'My Classes', 'Job Portal', 'Placement Tests', 'Attendance', 'Grades', 'Assignments & Notes', 'Online Fees', 'Exam', 'My Profile'];
   const [uniName, setUniName] = useState('University');
 
   useEffect(() => {
@@ -28,12 +28,11 @@ const studentNavItems = ['Home', 'My Classes', 'Job Portal', 'Placement Tests', 
     return () => { mounted = false; };
   }, [user?.universityId]);
   
+  const normalizeKey = (label) => label.toLowerCase().replace(/[^a-z]/g, '');
+
   const handleItemClick = (item) => {
-    setActivePage(item.toLowerCase().replace(' ', ''));
-    // Close sidebar on mobile after selection
-    if (onClose) {
-      onClose();
-    }
+    setActivePage(normalizeKey(item));
+    if (onClose) onClose();
   };
 
   return (
@@ -65,7 +64,7 @@ const studentNavItems = ['Home', 'My Classes', 'Job Portal', 'Placement Tests', 
           {studentNavItems.map(item => (
             <li
               key={item}
-              className={`flex items-center space-x-3 p-2 lg:p-3 rounded-lg cursor-pointer transition-colors duration-200 ${activePage === item.toLowerCase().replace(' ', '') ? 'bg-gray-700' : 'hover:bg-gray-700'}`}
+              className={`flex items-center space-x-3 p-2 lg:p-3 rounded-lg cursor-pointer transition-colors duration-200 ${activePage === normalizeKey(item) ? 'bg-gray-700' : 'hover:bg-gray-700'}`}
               onClick={() => handleItemClick(item)}
             >
               <Icon path={
@@ -74,8 +73,7 @@ const studentNavItems = ['Home', 'My Classes', 'Job Portal', 'Placement Tests', 
                 item === 'Job Portal' ? 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 00-2 2h-4a2 2 0 00-2-2V6m8 0h2a2 2 0 012 2v6a2 2 0 01-2 2h-2M8 6H6a2 2 0 00-2 2v6a2 2 0 002 2h2' :
                 item === 'Attendance' ? 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' :
                 item === 'Grades' ? 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' :
-                item === 'Study Material' ? 'M12 6.253v13m0-13C10.835 5.577 9.53 5.309 8.243 5.175c-.99-.107-1.992-.175-3.004-.175a2.25 2.25 0 00-2.25 2.25c0 1.01.07 2.012.175 3.004.134 1.287.402 2.582 1.17 3.65L12 20.25l6.825-10.925a6.671 6.671 0 001.17-3.65 2.25 2.25 0 00-2.25-2.25c-1.01 0-2.012.07-3.004.175a9.66 9.66 0 00-1.287.402z' :
-                item === 'Assignments' ? 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h.01M16 16h.01' :
+                item === 'Assignments & Notes' ? 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h.01M16 16h.01' :
                 item === 'Online Fees' ? 'M9 8h6m-5 0v4m0-4h-2m2 4h-2m-2-4h2m-2 4h2' :
                 item === 'Exam' ? 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h.01M16 16h.01' :
                 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'

@@ -7,7 +7,7 @@ const { cors, helmet, generalLimiter } = require('./middleware/security');
 
 // Import database and models
 const { testConnection } = require('./config/database');
-const { initializeDatabase, ExamTimetable, User, BankQuestion, CodingProblem, CodingTestCase, CodingSubmission, WeeklyTest, PlacementResult } = require('./models');
+const { initializeDatabase, ExamTimetable, User, BankQuestion, CodingProblem, CodingTestCase, CodingSubmission, WeeklyTest, PlacementResult, Job, JobApplication, AttendanceSession } = require('./models');
 
 // Import services
 const SchedulerService = require('./services/schedulerService');
@@ -38,6 +38,9 @@ const placementTestsRoutes = require('./routes/placementTests');
 const facultyRoutes = require('./routes/facultyRoutes');
 const facultyAuthRoutes = require('./routes/facultyAuth');
 const studyMaterialsRoutes = require('./routes/studyMaterials');
+const assignmentsNotesRoutes = require('./routes/assignmentsNotes');
+const fileRoutes = require('./routes/files');
+const backlogRoutes = require('./routes/backlogs');
 
 // Create Express app
 const app = express();
@@ -113,7 +116,10 @@ app.use('/api/public', publicRoutes);
 app.use('/api/placement-tests', placementTestsRoutes);
 app.use('/api/faculty', facultyRoutes);
 app.use('/api/faculty-auth', facultyAuthRoutes);
-app.use('/api/study-materials', studyMaterialsRoutes);
+app.use('/api/study-materials', studyMaterialsRoutes); // legacy
+app.use('/api/assignments-notes', assignmentsNotesRoutes); // new unified feature
+app.use('/api/files', fileRoutes);
+app.use('/api/backlogs', backlogRoutes);
 
 // API info endpoint
 app.get('/api', (req, res) => {
@@ -402,9 +408,11 @@ const startServer = async () => {
       await CodingSubmission.sync({ alter: true });
       await WeeklyTest.sync({ alter: true });
       await PlacementResult.sync({ alter: true });
-      console.log('âœ… Ensured exam-related and placement test tables exist (altered)');
+      await Job.sync({ alter: true });
+      await JobApplication.sync({ alter: true });
+      console.log('✅ Ensured exam-related, placement, and jobs tables exist (altered)');
     } catch (e) {
-      console.error('❌ Failed to sync ExamTimetable table:', e.message);
+      console.error('❌ Failed to sync tables:', e.message);
     }
 
     // Ensure AttendanceSession table exists
@@ -460,7 +468,9 @@ process.on('SIGINT', async () => {
   process.exit(0);
 });
 
-// Start the server
-startServer();
+// Start the server in traditional runtime only
+if (!process.env.VERCEL) {
+  startServer();
+}
 
 module.exports = app;

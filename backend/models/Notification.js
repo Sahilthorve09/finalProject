@@ -54,18 +54,15 @@ const Notification = sequelize.define('Notification', {
   },
   targetRole: {
     type: DataTypes.ENUM('all', 'admin', 'faculty', 'student'),
-    defaultValue: 'all',
-    comment: 'Target user role'
+    defaultValue: 'all'
   },
   type: {
     type: DataTypes.ENUM('announcement', 'alert', 'reminder', 'grade', 'attendance', 'assignment', 'general', 'query'),
-    allowNull: false,
-    comment: 'Type of notification'
+    allowNull: false
   },
   priority: {
     type: DataTypes.ENUM('low', 'medium', 'high', 'urgent'),
-    defaultValue: 'medium',
-    comment: 'Notification priority'
+    defaultValue: 'medium'
   },
   title: {
     type: DataTypes.STRING,

@@ -30,8 +30,7 @@ const User = sequelize.define('User', {
   },
   facultyRole: {
     type: DataTypes.ENUM('principal', 'hod', 'faculty'),
-    allowNull: true,
-    comment: 'Faculty hierarchy: principal (one per system), hod (one per department), faculty (regular)'
+    allowNull: true
   },
   universityCode: {
     type: DataTypes.STRING,
@@ -92,8 +91,7 @@ const User = sequelize.define('User', {
   scholarship: {
     type: DataTypes.ENUM('0', '25', '50', '75'),
     allowNull: true,
-    defaultValue: '0',
-    comment: 'Scholarship percentage'
+    defaultValue: '0'
   },
   totalFees: {
     type: DataTypes.DECIMAL(10, 2),
@@ -135,8 +133,7 @@ const User = sequelize.define('User', {
   hasBacklog: {
     type: DataTypes.ENUM('yes', 'no'),
     allowNull: true,
-    defaultValue: 'no',
-    comment: 'Whether student has backlogs'
+    defaultValue: 'no'
   },
   backlogSubjects: {
     type: DataTypes.TEXT,
@@ -310,17 +307,22 @@ permissions: {
   securityQuestions: {
     type: DataTypes.JSONB,
     allowNull: true,
-    comment: 'User-specific permissions and access rights'
-  },
-  securityQuestions: {
-    type: DataTypes.JSONB,
-    allowNull: true,
     comment: 'Security questions and hashed answers for account recovery'
   },
   auditLog: {
     type: DataTypes.JSONB,
     allowNull: true,
     comment: 'Log of security-related events for this account'
+  },
+  profilePictureId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    field: 'profile_picture_id',
+    references: {
+      model: 'documents',
+      key: 'id'
+    },
+    comment: 'Reference to profile picture document'
   },
 }, {
   hooks: {
@@ -343,10 +345,10 @@ permissions: {
       fields: ['email']
     },
     {
-      fields: ['user_type']
+      fields: ['userType']
     },
     {
-      fields: ['faculty_role', 'department_id']
+      fields: ['facultyRole', 'departmentId']
     }
   ]
 });

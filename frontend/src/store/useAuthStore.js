@@ -5,7 +5,7 @@ export const useAuthStore = create((set, get) => ({
   // State
   user: null,
   isAuthenticated: false,
-  loading: false,
+  loading: true,
   error: null,
 
   // Actions

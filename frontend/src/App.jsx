@@ -23,25 +23,17 @@ const App = memo(() => {
   const { user, isAuthenticated, loading, initialize, logout } = useAuthStore();
   const { startPolling } = useNotificationStore();
 
-  // Initialize authentication and start notification polling
+  // Initialize authentication once on mount
   useEffect(() => {
-    const initializeApp = async () => {
-      const user = await initialize();
-      if (user) {
-        console.log('Session restored for:', user.email);
-        // Start polling for notifications when user is authenticated
-        const stopPolling = startPolling();
-        return stopPolling;
-      }
-    };
+    initialize();
+  }, [initialize]);
 
-    const cleanup = initializeApp();
-    return () => {
-      if (cleanup && typeof cleanup.then === 'function') {
-        cleanup.then(stopFn => stopFn && stopFn());
-      }
-    };
-  }, [initialize, startPolling]);
+  // Start/stop notification polling based on auth state
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    const stop = startPolling();
+    return () => { if (typeof stop === 'function') stop(); };
+  }, [isAuthenticated, user, startPolling]);
 
   // Show loading while initializing
   if (loading) {

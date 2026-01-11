@@ -2,7 +2,7 @@
 export const performanceMonitor = {
   // Measure component render time
   measureRender: (componentName, fn) => {
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       const start = performance.now();
       const result = fn();
       const end = performance.now();
@@ -14,7 +14,7 @@ export const performanceMonitor = {
 
   // Measure async operation time
   measureAsync: async (operationName, fn) => {
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       const start = performance.now();
       const result = await fn();
       const end = performance.now();
@@ -26,7 +26,7 @@ export const performanceMonitor = {
 
   // Log memory usage (development only)
   logMemoryUsage: (label = 'Memory usage') => {
-    if (process.env.NODE_ENV === 'development' && 'memory' in performance) {
+    if (import.meta.env.DEV && 'memory' in performance) {
       const memInfo = performance.memory;
       console.log(`${label}:`, {
         used: `${Math.round(memInfo.usedJSHeapSize / 1024 / 1024)} MB`,
@@ -38,7 +38,7 @@ export const performanceMonitor = {
 
   // Check bundle size in development
   checkBundleSize: () => {
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       // Simple bundle size estimation
       const scripts = document.querySelectorAll('script[src]');
       console.log(`Loaded ${scripts.length} script files`);
@@ -47,7 +47,7 @@ export const performanceMonitor = {
 
   // Track memory usage periodically
   trackMemoryUsage: () => {
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       setInterval(() => {
         performanceMonitor.logMemoryUsage('Periodic memory check');
       }, 30000); // Every 30 seconds

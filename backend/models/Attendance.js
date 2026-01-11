@@ -41,8 +41,7 @@ const Attendance = sequelize.define('Attendance', {
   },
   status: {
     type: DataTypes.ENUM('present', 'absent', 'late', 'excused'),
-    allowNull: false,
-    comment: 'Attendance status'
+    allowNull: false
   },
   timeIn: {
     type: DataTypes.TIME,

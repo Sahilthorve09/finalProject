@@ -10,14 +10,12 @@ const University = sequelize.define('University', {
   name: {
     type: DataTypes.STRING,
     allowNull: false,
-    unique: true,
-    comment: 'University name (e.g., Alard University)'
+    unique: true
   },
   code: {
     type: DataTypes.STRING,
     allowNull: false,
-    unique: true,
-    comment: 'University code (e.g., ALRD)'
+    unique: true
   },
   location: {
     type: DataTypes.STRING,

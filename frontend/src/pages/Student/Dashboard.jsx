@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { API_ENDPOINTS, api } from '../../utils/api.js';
+import MetricCard from '../../components/common/MetricCard.jsx';
+import Alert from '../../components/common/Alert.jsx';
+import { User, Building, CreditCard, DollarSign, CheckCircle, Award } from 'lucide-react';
 
 // Dashboard Content Component
 const StudentDashboard = ({ profilePic, profileName, user }) => {
@@ -36,20 +39,20 @@ const StudentDashboard = ({ profilePic, profileName, user }) => {
       { 
         title: 'Student ID', 
         value: user?.studentId || user?.rollNumber || 'Not Assigned', 
-        color: 'text-purple-500', 
-        icon: '🆔' 
+        color: 'purple',
+        icon: User
       },
       { 
         title: 'Department', 
         value: user?.department || 'Not Assigned', 
-        color: 'text-green-500', 
-        icon: '🏫' 
+        color: 'green',
+        icon: Building
       },
       { 
         title: 'Pending Fees', 
         value: pendingFees > 0 ? `₹${pendingFees.toLocaleString()}` : '₹0', 
-        color: pendingFees > 0 ? 'text-red-500' : 'text-green-500', 
-        icon: '💳' 
+        color: pendingFees > 0 ? 'red' : 'green',
+        icon: CreditCard
       },
     ];
     
@@ -62,8 +65,8 @@ const StudentDashboard = ({ profilePic, profileName, user }) => {
       data.push({
         title: 'Total Fees', 
         value: `₹${totalFees.toLocaleString()}`, 
-        color: 'text-blue-500', 
-        icon: '💰'
+        color: 'blue',
+        icon: DollarSign
       });
     }
     
@@ -71,8 +74,8 @@ const StudentDashboard = ({ profilePic, profileName, user }) => {
       data.push({
         title: 'Amount Paid', 
         value: `₹${paidAmount.toLocaleString()}`, 
-        color: 'text-green-600', 
-        icon: '💳'
+        color: 'green',
+        icon: CheckCircle
       });
     }
     
@@ -81,8 +84,8 @@ const StudentDashboard = ({ profilePic, profileName, user }) => {
       data.push({
         title: 'Scholarship', 
         value: `${scholarshipPercent}% (₹${scholarshipAmount.toLocaleString()})`, 
-        color: 'text-green-600', 
-        icon: '🎓'
+        color: 'green',
+        icon: Award
       });
     }
     
@@ -94,9 +97,13 @@ const StudentDashboard = ({ profilePic, profileName, user }) => {
   if (loading) {
     return (
       <div className="p-4 lg:p-6">
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-8 text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading dashboard...</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 animate-pulse">
+              <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+              <div className="h-8 bg-gray-200 rounded w-32"></div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -128,27 +135,26 @@ const StudentDashboard = ({ profilePic, profileName, user }) => {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
         {studentSummaryData.map((item, index) => (
-          <div key={index} className="bg-white p-4 lg:p-6 rounded-2xl shadow-md border border-gray-200 text-center anim-slide-up card-hover" style={{ animationDelay: `${index*80}ms` }}>
-            <h3 className="text-base lg:text-lg font-medium text-gray-700">{item.title}</h3>
-            <p className={`text-2xl lg:text-4xl font-bold mt-2 ${item.color}`}>{item.value}</p>
-            {item.icon && <div className="text-2xl mt-1">{item.icon}</div>}
-          </div>
+          <MetricCard
+            key={index}
+            title={item.title}
+            value={item.value}
+            icon={item.icon}
+            color={item.color}
+            className="anim-slide-up card-hover"
+            style={{ animationDelay: `${index*80}ms` }}
+          />
         ))}
       </div>
       
       {/* Fee Status Alert */}
       {feeData && feeData.pendingAmount > 0 && (
-        <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <div className="flex items-center">
-            <div className="text-yellow-400 text-xl mr-3">⚠️</div>
-            <div>
-              <h4 className="text-yellow-800 font-medium">Pending Fee Payment</h4>
-              <p className="text-yellow-700 text-sm">
-                You have ₹{feeData.pendingAmount.toLocaleString()} in pending fees. 
-                Please make payment to avoid late fees.
-              </p>
-            </div>
-          </div>
+        <div className="mt-6">
+          <Alert
+            type="warning"
+            title="Pending Fee Payment"
+            message={`You have ₹${feeData.pendingAmount.toLocaleString()} in pending fees. Please make payment to avoid late fees.`}
+          />
         </div>
       )}
       
@@ -164,6 +170,6 @@ const StudentDashboard = ({ profilePic, profileName, user }) => {
       </div>
     </div>
   );
-}; // ✅ properly closes the component
+};
 
 export default StudentDashboard;

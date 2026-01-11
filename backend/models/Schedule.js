@@ -18,8 +18,7 @@ const Schedule = sequelize.define('Schedule', {
   },
   dayOfWeek: {
     type: DataTypes.ENUM('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'),
-    allowNull: false,
-    comment: 'Day of the week for the class'
+    allowNull: false
   },
   startTime: {
     type: DataTypes.TIME,

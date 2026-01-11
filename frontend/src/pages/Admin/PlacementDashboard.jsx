@@ -711,8 +711,12 @@ const PlacementDashboard = ({ user }) => {
       // Admin should see all jobs including drafts, so we explicitly pass status=all
       const result = await api.get(`${API_ENDPOINTS.JOBS.BASE}?status=all`);
       
+      console.log('fetchJobs API result:', result);
+      
       if (result.success) {
         const jobsData = result.data.jobs || result.data;
+        console.log('Jobs data extracted:', jobsData);
+        console.log('First job:', jobsData[0]);
         setJobs(jobsData);
       } else {
         setError(result.message || 'Failed to load jobs');
@@ -799,6 +803,14 @@ const PlacementDashboard = ({ user }) => {
   };
 
   const handlePublishJob = async (jobId) => {
+    console.log('handlePublishJob called with jobId:', jobId);
+    console.log('Jobs in state:', jobs);
+    
+    if (!jobId) {
+      alert('Error: Job ID is missing. Please refresh the page and try again.');
+      return;
+    }
+    
     try {
       const result = await api.put(API_ENDPOINTS.JOBS.PUBLISH(jobId));
       if (result.success) {

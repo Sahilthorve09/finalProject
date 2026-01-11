@@ -21,8 +21,7 @@ const Payment = sequelize.define('Payment', {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
-    field: 'receipt_number',
-    comment: 'Unique receipt number'
+    field: 'receipt_number'
   },
   amount: {
     type: DataTypes.DECIMAL(10, 2),
@@ -36,8 +35,7 @@ const Payment = sequelize.define('Payment', {
     type: DataTypes.ENUM('Online', 'Card', 'UPI', 'Net Banking', 'Cash', 'Cheque', 'DD'),
     allowNull: false,
     defaultValue: 'Online',
-    field: 'payment_method',
-    comment: 'Method of payment'
+    field: 'payment_method'
   },
   transactionId: {
     type: DataTypes.STRING,
@@ -49,15 +47,13 @@ const Payment = sequelize.define('Payment', {
     type: DataTypes.ENUM('Tuition Fee', 'Hostel Fee', 'Exam Fee', 'Library Fee', 'Lab Fee', 'Other'),
     allowNull: false,
     defaultValue: 'Tuition Fee',
-    field: 'payment_type',
-    comment: 'Type of fee payment'
+    field: 'payment_type'
   },
   paymentStatus: {
     type: DataTypes.ENUM('Pending', 'Completed', 'Failed', 'Refunded', 'Cancelled'),
     allowNull: false,
     defaultValue: 'Completed',
-    field: 'payment_status',
-    comment: 'Status of payment'
+    field: 'payment_status'
   },
   paymentDate: {
     type: DataTypes.DATE,

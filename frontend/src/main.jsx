@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 
-// Initialize performance monitoring in development
-if (process.env.NODE_ENV === 'development') {
+// Initialize performance monitoring in development (Vite)
+if (import.meta.env.DEV) {
   import('./utils/performance').then(({ checkBundleSize, trackMemoryUsage }) => {
     checkBundleSize();
     trackMemoryUsage();
@@ -14,8 +14,8 @@ if (process.env.NODE_ENV === 'development') {
 const root = createRoot(document.getElementById('root'));
 
 // Use StrictMode only in development for better production performance
-const AppWrapper = process.env.NODE_ENV === 'development' ? 
-  ({ children }) => <StrictMode>{children}</StrictMode> : 
+const AppWrapper = import.meta.env.DEV ?
+  ({ children }) => <StrictMode>{children}</StrictMode> :
   ({ children }) => children;
 
 root.render(

@@ -33,8 +33,7 @@ const Enrollment = sequelize.define('Enrollment', {
   },
   status: {
     type: DataTypes.ENUM('enrolled', 'completed', 'dropped', 'failed'),
-    defaultValue: 'enrolled',
-    comment: 'Enrollment status'
+    defaultValue: 'enrolled'
   },
   grade: {
     type: DataTypes.STRING,

@@ -9,14 +9,12 @@ const Subject = sequelize.define('Subject', {
   },
   name: {
     type: DataTypes.STRING,
-    allowNull: false,
-    comment: 'Subject name (e.g., Data Structures)'
+    allowNull: false
   },
   code: {
     type: DataTypes.STRING,
     allowNull: false,
-    unique: true,
-    comment: 'Subject code (e.g., CS201)'
+    unique: true
   },
   universityId: {
     type: DataTypes.INTEGER,
@@ -52,9 +50,79 @@ const Subject = sequelize.define('Subject', {
   },
   credits: {
     type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Legacy credits column - use theory_credits, practical_credits, total_credits for new implementations'
+  },
+  theoryCredits: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Theory credits for the subject'
+  },
+  practicalCredits: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Practical credits for the subject'
+  },
+  totalCredits: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Total credits (theory + practical + termwork)'
+  },
+  hasPractical: {
+    type: DataTypes.BOOLEAN,
     allowNull: false,
-    defaultValue: 3,
-    comment: 'Subject credits'
+    defaultValue: false,
+    comment: 'Whether subject has practical component'
+  },
+  semester: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    validate: {
+      min: 1,
+      max: 8
+    },
+    comment: 'Semester number (1-8)'
+  },
+  termworkCredits: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Termwork credits for the subject'
+  },
+  courseType: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Course type (BS, ES, AE, VS, LL, IK, etc.)'
+  },
+  alternateGroup: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Group identifier for alternate subjects (e.g., physics_chemistry)'
+  },
+  theoryHours: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Theory hours per week (L)'
+  },
+  termworkHours: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Termwork hours per week (T)'
+  },
+  practicalHours: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Practical hours per week (P)'
   },
   isActive: {
     type: DataTypes.BOOLEAN,
@@ -68,8 +136,99 @@ const Subject = sequelize.define('Subject', {
     },
     {
       fields: ['code']
+    },
+    {
+      fields: ['semester']
+    },
+    {
+      fields: ['university_id']
+    },
+    {
+      fields: ['department_id']
     }
   ]
 });
+
+// Instance methods for component credits
+Subject.prototype.getComponentCredits = function(component) {
+  switch (component.toLowerCase()) {
+    case 'theory':
+      return this.theoryCredits || 0;
+    case 'practical':
+      return this.practicalCredits || 0;
+    case 'termwork':
+      return this.termworkCredits || 0;
+    default:
+      return 0;
+  }
+};
+
+Subject.prototype.hasComponent = function(component) {
+  switch (component.toLowerCase()) {
+    case 'theory':
+      return this.theoryCredits > 0;
+    case 'practical':
+      return this.practicalCredits > 0;
+    case 'termwork':
+      return this.termworkCredits > 0;
+    default:
+      return false;
+  }
+};
+
+Subject.prototype.getAvailableComponents = function() {
+  const components = [];
+  if (this.theoryCredits > 0) components.push('theory');
+  if (this.practicalCredits > 0) components.push('practical');
+  if (this.termworkCredits > 0) components.push('termwork');
+  return components;
+};
+
+Subject.prototype.calculateCreditsForComponents = function(passedComponents = []) {
+  let totalCredits = 0;
+  passedComponents.forEach(component => {
+    totalCredits += this.getComponentCredits(component);
+  });
+  return totalCredits;
+};
+
+Subject.prototype.calculateCreditsLostForComponents = function(failedComponents = []) {
+  let lostCredits = 0;
+  failedComponents.forEach(component => {
+    lostCredits += this.getComponentCredits(component);
+  });
+  return lostCredits;
+};
+
+Subject.prototype.getTotalCredits = function() {
+  if (this.totalCredits) {
+    return this.totalCredits;
+  }
+  // Calculate from components
+  return (this.theoryCredits || 0) + (this.practicalCredits || 0) + (this.termworkCredits || 0);
+};
+
+// Static methods
+Subject.findBySemester = async function(semester, departmentId = null) {
+  const where = { semester, isActive: true };
+  if (departmentId) {
+    where.departmentId = departmentId;
+  }
+  return await this.findAll({
+    where,
+    order: [['name', 'ASC']]
+  });
+};
+
+Subject.findByYearAndDepartment = async function(year, departmentId) {
+  return await this.findAll({
+    where: {
+      year,
+      departmentId,
+      isActive: true
+    },
+    order: [['semester', 'ASC'], ['name', 'ASC']]
+  });
+};
 
 module.exports = Subject;

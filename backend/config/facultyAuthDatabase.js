@@ -1,27 +1,36 @@
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
-const facultyAuthSequelize = new Sequelize(
-  process.env.FACULTY_AUTH_DB_NAME,
-  process.env.FACULTY_AUTH_DB_USER,
-  process.env.FACULTY_AUTH_DB_PASSWORD,
-  {
-    host: process.env.FACULTY_AUTH_DB_HOST,
-    port: process.env.FACULTY_AUTH_DB_PORT,
-    dialect: 'postgres',
-    logging: process.env.NODE_ENV === 'development' ? console.log : false,
-    pool: {
-      max: 15,
-      min: 5,
-      acquire: 60000,
-      idle: 20000,
-    },
-    define: {
-      timestamps: true,
-      underscored: true,
-    },
-  }
-);
+const useAuthUrl = !!process.env.FACULTY_AUTH_DATABASE_URL;
+const sslEnabled = String(process.env.FACULTY_AUTH_DB_SSL || process.env.DB_SSL || '').toLowerCase() === 'true';
+
+const commonOptions = {
+  dialect: 'postgres',
+  logging: process.env.NODE_ENV === 'development' ? console.log : false,
+  pool: { max: 15, min: 5, acquire: 60000, idle: 20000 },
+  define: { timestamps: true, underscored: true },
+};
+
+const facultyAuthSequelize = useAuthUrl
+  ? new Sequelize(process.env.FACULTY_AUTH_DATABASE_URL, {
+      ...commonOptions,
+      dialectOptions: sslEnabled
+        ? { ssl: { require: true, rejectUnauthorized: false } }
+        : undefined,
+    })
+  : new Sequelize(
+      process.env.FACULTY_AUTH_DB_NAME,
+      process.env.FACULTY_AUTH_DB_USER,
+      process.env.FACULTY_AUTH_DB_PASSWORD,
+      {
+        host: process.env.FACULTY_AUTH_DB_HOST,
+        port: process.env.FACULTY_AUTH_DB_PORT,
+        ...commonOptions,
+        dialectOptions: sslEnabled
+          ? { ssl: { require: true, rejectUnauthorized: false } }
+          : undefined,
+      }
+    );
 
 // Test the faculty authentication database connection
 const testFacultyAuthConnection = async () => {

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, memo } from 'react';
-import { useAuthStore } from './store';
+import { authUtils } from './utils/auth';
 
 // University codes constant (moved outside component for better performance)
 const UNIVERSITY_CODES = {
@@ -8,12 +8,13 @@ const UNIVERSITY_CODES = {
   'STU001': 'student', 'STU002': 'student', 'DEMO': 'student'
 };
 
-const AuthPage = memo(() => {
-  const { login, register, loading, error, clearError } = useAuthStore();
+const AuthPage = memo(({ onLogin }) => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [uniCode, setUniCode] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const resetForm = useCallback(() => {
@@ -29,13 +30,16 @@ const AuthPage = memo(() => {
 
   const validateSignup = useCallback(() => {
     if (!email || !password || !uniCode) {
+      setError('All fields are required');
       return false;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
+      setError('Please enter a valid email address');
       return false;
     }
     if (password.length < 6) {
+      setError('Password must be at least 6 characters');
       return false;
     }
     return true;
@@ -43,53 +47,52 @@ const AuthPage = memo(() => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    clearError();
+    setError('');
+    setLoading(true);
 
     try {
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+
       if (isLogin) {
-        await login(email, password);
-        // Login successful - user will be redirected by App component
+        // IMPORTANT: await async auth call so errors are caught and you get the resolved user
+        const user = await authUtils.signIn(email, password);
+        if (!user) throw new Error('Invalid credentials');
+        onLogin(user);
       } else {
         if (!validateSignup()) return;
         const userType = getUserTypeFromUniCode(uniCode);
-        await register(email, password, { 
+        const user = await authUtils.signUp(email, password, { 
           universityCode: uniCode,
           userType,
           firstName: 'User',
           lastName: 'Demo'
         });
-        // Registration successful - user will be redirected by App component
+        if (!user) throw new Error('Failed to create account');
+        setIsLogin(true);
+        resetForm();
+        alert('Account created successfully! Please login.');
       }
     } catch (err) {
-      // Error is handled by the store
-      console.error('Auth error:', err);
+      setError(err?.message || 'An error occurred. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   const switchMode = useCallback((e) => {
     if (e && e.preventDefault) e.preventDefault();
     setIsLogin(prev => !prev);
-    clearError();
+    setError('');
     resetForm();
-  }, [resetForm, clearError]);
+  }, [resetForm]);
 
   return (
-    <div 
-      className="flex items-center justify-center min-h-screen p-4 relative"
-      style={{
-        color: '#000',
-      }}
-    >
-      {/* Overlay for better readability */}
-      <div className="absolute inset-0 bg-black bg-opacity-40"></div>
-      
-      <div className="relative z-10 flex flex-col md:flex-row bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden border border-white/20">
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 p-4">
+      <div className="flex flex-col md:flex-row bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden">
         {/* Left Side: Auth Form */}
         <div className="w-full md:w-1/2 p-12 flex flex-col justify-center">
-          <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="UniSpider" className="h-8 w-8" />
-            <h1 className="text-3xl font-bold text-gray-800">UniSpider</h1>
-          </div>
+          <h1 className="text-3xl font-bold text-gray-800">UniSpider</h1>
           <p className="text-sm text-gray-500 mt-2">
             {isLogin ? (
               <>Don't have an account?{' '}
@@ -217,7 +220,7 @@ const AuthPage = memo(() => {
         <div className="hidden md:flex w-full md:w-1/2 relative">
           <img 
             src="https://thumbs.dreamstime.com/b/cluttered-functional-home-office-desk-stacks-papers-laptop-open-book-pens-plant-captured-under-warm-light-347178509.jpg" 
-            alt="Clean study desk with laptop in a bright minimal workspace" 
+            alt="A cluttered functional home office desk with stacks of papers, laptop, open book, pens, and plant captured under warm light" 
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-transparent to-transparent opacity-70"></div>
